@@ -39,7 +39,9 @@ jobs:
         run: pip install -r requirements_equity.txt
 
       - name: Run focused tests
-        run: pytest -q poker/tests/equity_assistant
+        run: |
+          Copy-Item poker/tests/equity_assistant assistant_tests -Recurse
+          pytest -q assistant_tests
 
       - name: Build one-folder application
         run: pyinstaller --clean --noconfirm poker/equity_assistant.spec
