@@ -1,0 +1,52 @@
+name: Equity Assistant Windows
+
+on:
+  push:
+    paths:
+      - "poker/equity_assistant/**"
+      - "poker/tests/equity_assistant/**"
+      - "poker_equity_assistant.py"
+      - "requirements_equity.txt"
+      - "poker/equity_assistant.spec"
+      - ".github/workflows/equity-assistant-win.yml"
+  pull_request:
+    paths:
+      - "poker/equity_assistant/**"
+      - "poker/tests/equity_assistant/**"
+      - "poker_equity_assistant.py"
+      - "requirements_equity.txt"
+      - "poker/equity_assistant.spec"
+      - ".github/workflows/equity-assistant-win.yml"
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements_equity.txt
+
+      - name: Install assistant dependencies
+        run: pip install -r requirements_equity.txt
+
+      - name: Run focused tests
+        run: pytest -q poker/tests/equity_assistant
+
+      - name: Build one-folder application
+        run: pyinstaller --clean --noconfirm poker/equity_assistant.spec
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeeperMindEquityAssistant-Windows
+          path: dist/DeeperMindEquityAssistant/
+          if-no-files-found: error

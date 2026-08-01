@@ -232,5 +232,6 @@ Poker.code-workspace
 *.ini
 *.sh
 *.spec
+!poker/equity_assistant.spec
 *.ipynb
 *.dmg
